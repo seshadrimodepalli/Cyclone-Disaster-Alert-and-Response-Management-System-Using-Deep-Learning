@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclone Prediction and Alert Responsive Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--navy:#0b2a5b;--navy2:#12356f;--blue:#1b5fd1;--bg:#eaf1fa;--card:#fff;--ink:#14233f;--mut:#5b6b86;--line:#d5e0f0;--red:#e03b2f;--org:#f08a1c;--yel:#f5c518;--grn:#35b34a;--cy:#1f8fe8}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;cursor:pointer}input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7fb0ff;outline-offset:1px}
+.hidden{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#0b2a5b,#1b5fd1)}
+.lbox{background:#fff;border-radius:14px;padding:28px;width:min(360px,92vw);text-align:center}
+.lbox h1{font-size:20px;margin:8px 0 4px;color:var(--navy)}.lbox p{color:var(--mut);margin:0 0 16px}
+.lbox input{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;margin-bottom:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:11px 14px;font-weight:600;width:100%}
+.btn.sm{width:auto;padding:7px 12px}.btn.ghost{background:#e4edfb;color:var(--navy)}
+.link{background:none;border:0;color:var(--blue);padding:0;margin-top:12px}
+.app{display:grid;grid-template-columns:190px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#cfe0ff;padding:14px 10px}
+.brand{display:flex;gap:8px;align-items:center;color:#fff;font-weight:700;padding:6px 8px 16px;line-height:1.15}
+nav button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:#cfe0ff;padding:11px 10px;border-radius:8px;text-align:left;margin-bottom:2px}
+nav button.on{background:var(--blue);color:#fff}nav button:hover{background:#1c3f80}nav button.on:hover{background:var(--blue)}
+main{padding:14px;min-width:0}
+.title{background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;text-align:center;margin-bottom:12px}
+.title b{font-size:20px}.title i{display:block;opacity:.85}
+.top{background:#fff;border-radius:10px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border:1px solid var(--line)}
+.live{color:#8a5a00;font-weight:600}.live:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--org);margin-right:6px}.warnbox{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff3d6;border:1px solid #e0b24a;color:#6b4700;font-size:12.5px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.m{border-radius:10px;padding:12px;border:1px solid var(--line)}.m span{display:block;color:var(--mut);font-size:12.5px}.m b{font-size:22px}.m small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.m.e{background:#fff4d6}.m.a{background:#e6f1ff}.m.b{background:#e5f6e8}.m.c{background:#fdebdc}.m.d{background:#ece9fb}
+.mapRow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+#map{height:520px;border-radius:10px;background:#7fa9d6;border:1px solid var(--line)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.panel>h3{margin:0;background:var(--navy);color:#fff;padding:9px 14px;font-size:15px}
+.panel .in{padding:12px 14px}
+.sum h4{margin:10px 0 4px;font-size:14px}.sum .row{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.intens{margin-top:10px;border-radius:8px;padding:10px;background:#fde7e5;color:#a1241b;font-weight:600}
+.intens.ok{background:#e5f6e8;color:#1e7b32}.intens.mid{background:#fff3d6;color:#8a5a00}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.f2 label{font-size:12px;color:var(--mut)}.f2 input{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px}
+.chk{list-style:none;margin:0;padding:0}.chk li{padding:4px 0}.chk li:before{content:"✔";color:#fff;background:var(--grn);border-radius:50%;display:inline-block;width:18px;height:18px;text-align:center;font-size:11px;line-height:18px;margin-right:8px}
+.obs{max-height:190px;overflow:auto;margin-top:10px;font-size:12.5px}
+.obs button{display:block;width:100%;text-align:left;background:#f3f7fd;border:1px solid var(--line);border-radius:7px;padding:7px 9px;margin-bottom:5px}
+.obs button.on,.obs button:hover{border-color:var(--blue);background:#e4efff}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f6fd}
+.legend{position:absolute;z-index:500;left:12px;bottom:12px;background:rgba(11,42,91,.88);color:#fff;border-radius:8px;padding:8px 12px;font-size:12px}
+.legend div{display:flex;gap:7px;align-items:center;margin:2px 0}
+.mw{position:relative}.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.steps div{flex:1;min-width:120px;border-radius:8px;padding:8px;font-size:12px;border:1px solid var(--line);background:#fff}
+.steps b{display:block;color:var(--navy)}
+.toast{position:fixed;right:16px;top:16px;z-index:9999;background:#a1241b;color:#fff;padding:12px 16px;border-radius:9px;max-width:340px;box-shadow:0 6px 24px #0004}
+.foot{background:var(--navy);color:#fff;border-radius:12px;padding:10px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;margin-top:6px;font-weight:600}
+@media(max-width:1100px){.dash{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:6px}nav{display:flex}.brand{display:none}nav button{white-space:nowrap}.cards{grid-template-columns:1fr 1fr}.mapRow{grid-template-columns:1fr}#map{height:400px}}
+
+.ct{font-size:12px}.ct th{position:sticky;top:0;background:#eef3fb;z-index:1}.ct td,.ct th{padding:3px 6px;white-space:nowrap;text-align:right}.ct td:nth-child(2),.ct th:nth-child(2){text-align:left}
+.ct tbody tr{cursor:pointer}.ct tbody tr:hover{background:#e3eeff}.ct tr.sus td{background:#fff1cf}
+#trkpanel{position:absolute;top:10px;right:10px;width:430px;max-width:calc(100% - 20px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #0003;z-index:1000;font-size:13px}
+#trkpanel .th{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}#trkpanel .th b{flex:1}
+#trkpanel .tb{max-height:380px;overflow:auto}#trkpanel.min .tb{display:none}
+#hdet .tb{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.trkl{font:600 11px 'Segoe UI',sans-serif;padding:2px 5px;border:1px solid #14233f;background:#fffffff2;color:#14233f}.trkl:before{display:none}
+.trkh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--navy);color:#fff;border-radius:10px 10px 0 0}.trkh b{flex:1}.trkh label{font-size:12px}
+#trkcard .tb{max-height:340px;overflow:auto}.lg{display:flex;gap:10px;flex-wrap:wrap;padding:6px 14px;font-size:12px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #222;margin-right:4px;vertical-align:-1px}
+.ft{font-size:12px}.ft th,.ft td{padding:5px 7px;white-space:nowrap;text-align:right;border-bottom:1px solid var(--line)}.ft th:first-child,.ft td:first-child{text-align:left}.ft th{background:#eef3fb;position:sticky;top:0}
+.ft td.ok{color:#1e7b32;font-weight:600}.ft td.mid{color:#8a5a00;font-weight:600}.ft td.bad{color:#a1241b;font-weight:600}.ft tr.now td{background:#fdf1ef}
+.tgt{margin:8px 0;padding:9px 12px;border-radius:8px;background:#fff3d6;border:1px solid #e0b24a;color:#5c3d00;font-size:13px}
+</style></head><body>
+
+<section id="login"><div class="lbox">
+<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#1b5fd1" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M12 10C9 4 15 2 18 5M14 12c6-3 8 3 5 6M12 14c3 6-3 8-6 5M10 12C4 15 2 9 5 6"/></svg>
+<h1>Cyclone Alert System</h1><p>Access the system through a secure portal.</p>
+<input id="u" placeholder="Username" autocomplete="username" aria-label="Username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+<button class="btn" id="loginBtn">Login</button>
+<button class="link" id="regBtn">New user? Register here</button>
+<p class="note" id="lnote">Demo model: any username and password opens the dashboard.</p>
+</div></section>
+
+<div class="app hidden" id="app">
+<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M12 10C9 4 15 2 18 5M14 12c6-3 8 3 5 6M12 14c3 6-3 8-6 5M10 12C4 15 2 9 5 6"/></svg><span>Cyclone<br>Alert System</span></div>
+<nav id="nav">
+<button data-v="dash" class="on">▣ Dashboard</button><button data-v="predict">◎ Predict Cyclone</button><button data-v="hist">↺ Historical Data</button><button data-v="alerts">🔔 Alerts</button><button data-v="map">📍 Map View</button><button data-v="rep">▤ Reports</button><button data-v="set">⚙ Settings</button>
+</nav></aside>
+<main>
+<div class="title"><b>Cyclone Prediction and Alert Responsive Management System</b><i>– Dashboard &amp; How It Works –</i></div>
+<div class="top"><b>📍 Chennai, Tamil Nadu</b><span class="live" id="live">Historical best-track data · not a live feed</span><span id="clock"></span></div>
+
+<div id="v-dash" class="view">
+<div class="dash"><div>
+<div class="cards">
+<div class="m a"><span>Wind Speed</span><b id="cWs">–</b><small id="cWsS">Search to begin</small></div>
+<div class="m b"><span>Pressure (MSLP)</span><b id="cP">–</b><small id="cPS"></small></div>
+<div class="m c"><span>Pressure Drop</span><b id="cDp">–</b><small id="cDpS"></small></div>
+<div class="m d"><span>Wind Direction (blowing from)</span><b id="cDir">–</b><small id="cDirS"></small></div>
+<div class="m e"><span>Storm Movement (toward)</span><b id="cMv">–</b><small id="cMvS"></small></div>
+</div>
+<div class="mapRow">
+<div class="mw"><div id="map" aria-label="Interactive GIS map"></div>
+<div class="legend"><div><i class="dot" style="background:#e03b2f"></i>0h (current)</div><div><i class="dot" style="background:#f08a1c"></i>+6h</div><div><i class="dot" style="background:#f5a623"></i>+12h</div><div><i class="dot" style="background:#e8c518"></i>+18h</div><div><i class="dot" style="background:#8bc34a"></i>+24h</div><div><i class="dot" style="background:#35b34a"></i>+30h</div><div><i class="dot" style="background:#1fa88a"></i>+36h</div><div><i class="dot" style="background:#1f8fe8"></i>+42h</div><div><i class="dot" style="background:#6a4fd6"></i>+48h</div><div><i class="dot" style="background:#fff;border:2px solid #222"></i>Actual position</div><div><i class="dot" style="background:#555"></i>Observed track</div></div></div></div>
+<div class="panel sum" style="margin:0"><h3>Prediction Summary</h3><div class="in" id="sum"><p class="note">Enter coordinates and select a historical observation to generate a prediction.</p></div></div>
+</div>
+<div class="panel hidden" id="trkcard" style="margin-top:12px"></div>
+<div class="panel hidden" id="fcPanel" style="margin-top:12px"><h3>Forecast every 6 hours: 0 to 48 h</h3><div class="in"><div style="overflow:auto"><div id="fcTable"></div></div><div class="note" id="fcNote"></div><button class="btn ghost sm" id="fcCsv" style="margin-top:8px">⬇ Forecast table (CSV)</button></div></div>
+</div>
+<div>
+<div class="panel" id="p3"><h3>3. Enter Cyclone Date &amp; Coordinates</h3><div class="in">
+<b>Input Latitude &amp; Longitude</b> <span class="note">(or click the map)</span>
+<div class="f2" style="margin-top:8px"><div><label for="lat">Latitude (°N)</label><input id="lat" type="number" step="0.1" value="13.1"></div><div><label for="lon">Longitude (°E)</label><input id="lon" type="number" step="0.1" value="80.2"></div></div>
+<div class="f2"><div><label for="edate">Date (UTC)</label><input id="edate" type="date"></div><div><label for="etime">Time (UTC, hourly)</label><input id="etime" type="time" step="3600" value="00:00"></div></div>
+<details open style="margin:0 0 8px"><summary class="note" style="cursor:pointer;margin:0">Previous position, 6 h earlier (optional: gives the direction of motion)</summary><div class="f2" style="margin-top:6px"><div><label for="plat">Previous latitude</label><input id="plat" type="number" step="0.1"></div><div><label for="plon">Previous longitude</label><input id="plon" type="number" step="0.1"></div></div></details>
+<button class="btn" id="era5go">🌐 Fetch ERA5 &amp; Predict Track</button>
+<div class="note" style="margin:2px 0 8px">ERA5 is a reanalysis: it gives the weather on the date and hour you enter (past dates only, published a few days after the event). It is not a live feed.</div>
+<button class="btn ghost" id="go">🔍 Find nearby historical observations</button>
+<button class="btn ghost" id="demo" style="margin-top:8px">Load a strong historical cyclone point</button>
+<div class="obs" id="obs"></div><div class="note" id="obsNote"></div></div></div>
+<div class="panel"><h3>4. View Prediction Results</h3><div class="in"><ul class="chk"><li>Cyclone Track (every 6 h, 0–48 h)</li><li>Intensity Estimation</li><li>Interactive GIS Map</li><li>Download Report</li></ul>
+<button class="btn ghost sm" id="dl" style="margin-top:8px">⬇ Download report (CSV)</button></div></div>
+<div class="panel" id="p6"><h3>6-hourly reading</h3><div class="in"><div class="note" style="margin:0 0 8px">Every 6 hours, enter the cyclone's new position. The track is re-predicted from it.</div>
+<div class="f2"><div><label for="nlat">New latitude</label><input id="nlat" type="number" step="0.1"></div><div><label for="nlon">New longitude</label><input id="nlon" type="number" step="0.1"></div></div>
+<button class="btn sm" id="add">Add reading &amp; re-predict</button><div class="note" id="hist6"></div></div></div>
+<div class="panel"><h3>5. Get Alerts</h3><div class="in">🔔 Real-time alerts appear here and in the Alerts tab.<div id="lastAlert" class="note"></div></div></div>
+</div></div>
+<div class="steps"><div><b>A. User Input</b>Latitude and longitude, or a map click.</div><div><b>B. Data Retrieval</b>ECMWF forecast plus 1982–2026 best-track data (<span id="rad">8</span> km radius).</div><div><b>C. Analysis &amp; Prediction</b>Direct dense deep-learning networks: 6h, 12h, 18h, 24h, 30h, 36h, 42h, 48h.</div><div><b>D. Visualize</b>Track on the interactive map.</div><div><b>E. Alert &amp; Notify</b>Chennai threat level for dashboard, email, SMS.</div></div>
+<div class="foot"><span>🛡 Early Warning Alerts</span><span>🌀 Accurate Predictions</span><span>📍 Chennai-Focused Analysis</span><span>🤝 Safer Community</span></div>
+</div>
+
+<div id="v-hist" class="view hidden"><div class="panel"><h3>Historical Cyclone Data Analysis</h3><div class="in">
+<p id="hstat"></p><label for="yr">Year </label><select id="yr"></select> <label><input type="checkbox" id="onlyC"> Chennai-area systems only (track within 300 km)</label>
+<canvas id="chart" width="900" height="200" style="width:100%;margin:12px 0"></canvas>
+<div style="overflow:auto"><table><thead><tr><th>System</th><th>Basin</th><th>Start</th><th>Obs</th><th>Peak wind</th><th>Peak grade</th><th></th></tr></thead><tbody id="htb"></tbody></table></div>
+<div id="hdet" class="hidden" style="margin-top:14px"></div></div></div></div>
+
+<div id="v-alerts" class="view hidden"><div class="panel"><h3>Alerts</h3><div class="in"><div class="f2"><div><label for="em">Email (demo)</label><input id="em" type="email" placeholder="you@example.com"></div><div><label for="ph">Phone (demo)</label><input id="ph" type="tel" placeholder="+91…"></div></div>
+<label><input type="checkbox" id="notif"> Browser notifications</label><p class="note">Email and SMS are queued as simulated messages: sending for real needs a backend gateway.</p>
+<table><thead><tr><th>Time (IST)</th><th>Level</th><th>Message</th></tr></thead><tbody id="atb"><tr><td colspan="3">No alerts yet.</td></tr></tbody></table></div></div></div>
+
+<div id="v-rep" class="view hidden"><div class="panel"><h3>Reports</h3><div class="in"><p>Download the latest prediction, or the model evaluation.</p><h4 style="margin:10px 0 4px">Accuracy at each forecast interval</h4><div id="accBox"></div><button class="btn ghost sm" id="dl2">⬇ Prediction report (CSV)</button> <button class="btn ghost sm" id="dl3">⬇ Model card (JSON)</button> <button class="btn ghost sm" id="dlAcc">⬇ Accuracy by interval (CSV)</button><pre id="mc" style="white-space:pre-wrap"></pre></div></div></div>
+
+<div id="v-set" class="view hidden"><div class="panel"><h3>Settings</h3><div class="in"><div class="f2"><div><label for="srad">Search radius (km)</label><input id="srad" type="number" min="1" value="8"></div><div><label for="alertkm">Chennai alert radius (km)</label><input id="alertkm" type="number" value="150"></div></div>
+<label><input type="checkbox" id="ecm" checked> Fetch ERA5 / ECMWF environment for the observation date (Open-Meteo)</label>
+<p class="note">Government source: the IMD best-track file you supplied is the historical source. IMD live feeds are not open to browsers (no CORS), so live environment data comes from ECMWF.</p></div></div></div>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const DATA=/*DATA*/null;
+const TRK=/*TRK*/null; // full historical observations (every row with coordinates) for the Historical Data module
+const CH=[13.0827,80.2707],$=id=>document.getElementById(id);
+const M=DATA.model,SYS=DATA.sys,PTS=DATA.pts.map(p=>({lat:p[0],lon:p[1],w:p[2],dp:p[3],p:p[4],h:p[5],s:p[6],pe:p[7]||0,de:p[8]||0}));
+const AMB=1004; // ambient pressure implied by the IMD workbook: median(central pressure + pressure drop)
+const BY=SYS.map(()=>[]);PTS.forEach(p=>BY[p.s].push(p));
+const rad=d=>d*Math.PI/180;
+const km=(a,b,c,d)=>{const x=rad(c-a),y=rad(d-b),h=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const bearing=(a,b,c,d)=>{const y=Math.sin(rad(d-b))*Math.cos(rad(c)),x=Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b));return(Math.atan2(y,x)*180/Math.PI+360)%360};
+const compass=d=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(d/22.5)%16];
+const kmh=k=>Math.round(k*1.852);
+const grade=k=>k<17?["Low pressure area",0]:k<28?["Depression",1]:k<34?["Deep Depression",2]:k<48?["Cyclonic Storm",3]:k<64?["Severe Cyclonic Storm",4]:k<90?["Very Severe Cyclonic Storm",5]:k<120?["Extremely Severe Cyclonic Storm",6]:["Super Cyclonic Storm",7];
+const dpFromW=w=>Math.min(120,Math.pow(Math.max(w,15)/6.7,1/0.644));
+const IST=d=>d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' IST';
+const hrsStr=h=>new Date(h*3600e3).toISOString().slice(0,16).replace('T',' ')+' UTC';
+setInterval(()=>$('clock').textContent=IST(new Date()),1000);$('clock').textContent=IST(new Date());
+
+/* ---------- login & nav ---------- */
+$('loginBtn').onclick=()=>{if(!$('u').value||!$('pw').value){$('lnote').textContent='Enter a username and password.';return}$('login').classList.add('hidden');$('app').classList.remove('hidden');map.invalidateSize();};
+$('regBtn').onclick=()=>$('lnote').textContent='Registration is not connected in this demo. Use any username and password to sign in.';
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
+function show(v){const dv=['dash','predict','map'].includes(v)?'dash':v;document.querySelectorAll('.view').forEach(e=>e.classList.add('hidden'));$('v-'+dv).classList.remove('hidden');
+document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+if(dv==='dash'){setTimeout(()=>map.invalidateSize(),50);if(v==='map')toggleHistLayer(true);if(v==='predict')$('lat').focus()}if(dv==='hist')drawHist();if(dv==='rep')$('mc').textContent=JSON.stringify(modelCard(),null,1)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ---------- map ---------- */
+const map=L.map('map',{zoomControl:true}).setView([14.5,82],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(map);
+L.marker(CH).addTo(map).bindTooltip('Chennai',{permanent:true,direction:'right'});
+let layer=L.layerGroup().addTo(map),histLayer=L.layerGroup(),searchMk=null;
+map.on('click',e=>{$('lat').value=e.latlng.lat.toFixed(1);$('lon').value=e.latlng.lng.toFixed(1);searchObs()});
+function toggleHistLayer(on){if(on&&!histLayer.getLayers().length){BY.forEach((a,i)=>{if(a.some(p=>km(p.lat,p.lon,CH[0],CH[1])<300))L.polyline(a.map(p=>[p.lat,p.lon]),{color:'#0b2a5b',weight:1.3,opacity:.35}).bindTooltip(SYS[i][2]||SYS[i][0]).addTo(histLayer)})}
+on?histLayer.addTo(map):map.removeLayer(histLayer)}
+
+/* ---------- ECMWF ---------- */
+function windFromUV(u,v){return{speed:Math.hypot(u,v),dir:(Math.atan2(-u,-v)*180/Math.PI+360)%360}} // meteorological "from" direction
+async function ecmwf(lat,lon,h){
+if(!$('ecm').checked)return{err:'ERA5/ECMWF fetch is switched off in Settings'};
+try{const when=h==null?new Date():new Date(h*3600e3),ageDays=(Date.now()-when.getTime())/864e5,day=when.toISOString().slice(0,10),hh=when.getUTCHours();
+const q=`latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m,pressure_msl&wind_speed_unit=kn&timezone=UTC&start_date=${day}&end_date=${day}`;
+const hist=h!=null&&ageDays>=7;   // old date -> ERA5 reanalysis archive; recent/future -> ECMWF IFS
+const url=hist?`https://archive-api.open-meteo.com/v1/archive?${q}&models=era5`:`https://api.open-meteo.com/v1/ecmwf?${q}`;
+const r=await fetch(url);if(!r.ok)throw new Error('service returned '+r.status);const j=await r.json();
+if(!j.hourly)throw new Error(j.reason||'no data returned');
+const s=j.hourly.wind_speed_10m[hh],d=j.hourly.wind_direction_10m[hh],pm=j.hourly.pressure_msl[hh];
+if(s==null||d==null||pm==null)throw new Error('no value for '+day+' '+String(hh).padStart(2,'0')+':00 UTC (ERA5 is published a few days after the event)');
+const u=-s*Math.sin(rad(d)),v=-s*Math.cos(rad(d)),w=windFromUV(u,v); // 10 m components -> speed + meteorological direction
+return{kt:w.speed,dir:w.dir,p:pm,u,v,src:hist?'ERA5 reanalysis (historical, not live)':'ECMWF IFS (recent / forecast)',when:day+' '+String(hh).padStart(2,'0')+':00 UTC'}}
+catch(e){return{err:e.message||String(e)}}}
+
+/* ---------- ML ---------- */
+const LOY=DATA.loyo,ACC=DATA.acc,HZ=[6,12,18,24,30,36,42,48];
+function feat(s){const a=2*Math.PI*(new Date(s.h*3600e3).getUTCMonth()+1)/12,p6=s.prev,p12=s.prev12;
+return[s.lat,s.lon,s.w,s.dp,Math.sin(a),Math.cos(a),p6?s.lat-p6[0]:0,p6?s.lon-p6[1]:0,p6?1:0,p6&&s.pw!=null?s.w-s.pw:0,p6&&s.pdp!=null?s.dp-s.pdp:0,p12?s.lat-p12[0]:0,p12?s.lon-p12[1]:0,p12?1:0]}
+// Direct model for each lead time. For a historical best-track point the weights come from a model trained WITHOUT that year (honest hindcast).
+function pred(s,H){const m=(s.loyoYear&&LOY[s.loyoYear]&&LOY[s.loyoYear][H])||M[H],f=feat(s);
+let z=f.map((x,i)=>((x-m.mu[i])/m.sd[i]));
+for(let li=0;li<m.weights.length;li++){const w=m.weights[li],next=new Array(w.bias.length).fill(0);
+for(let j=0;j<w.bias.length;j++){let v=w.bias[j];for(let i=0;i<z.length;i++)v+=z[i]*w.kernel[i][j];next[j]=li<m.weights.length-1?Math.max(0,v):v}
+z=next}
+const o=z.map((v,i)=>v*m.ysd[i]+m.ymu[i]);
+const w=Math.min(140,Math.max(10,s.w+o[2])),p=Math.min(1012,s.p+o[3]),dp=Math.max(0,s.dp+o[4]);
+return{H,lat:s.lat+o[0],lon:s.lon+o[1],w,p,dp,h:s.h+H}}
+// actual positions every 6 h from the IMD best track (all rows, timestamps verified), for hindcast comparison
+function actualFor(b){if(b.src!=='best-track'||!S.obs||S.obs.s==null)return null;
+const hi=HS.findIndex(x=>x[0]===SYS[S.obs.s][0]);if(hi<0)return null;
+const R=HB[hi].filter(r=>!(r.f&&/uncertain|unreadable|missing/.test(r.f))).sort((x,y)=>x.h-y.h);
+return[0,6,12,18,24,30,36,42,48].map(L=>{const t=b.h+L;let k=R.findIndex(r=>Math.abs(r.h-t)<=1);if(k>=0)return{lat:R[k].lat,lon:R[k].lon};
+const j=R.findIndex(r=>r.h>t);if(j<=0)return null;const A=R[j-1],B=R[j];if(B.h-A.h>6)return null;const f=(t-A.h)/(B.h-A.h);return{lat:A.lat+f*(B.lat-A.lat),lon:A.lon+f*(B.lon-A.lon)}})}
+const errKm=(p,a)=>km(p.lat,p.lon,a.lat,a.lon);
+
+/* ---------- search / select ---------- */
+let S={obs:null,trail:[],base:null,res:null,matches:[]};
+function searchObs(){const lat=+$('lat').value,lon=+$('lon').value,R=+$('srad').value||8;
+if(isNaN(lat)||isNaN(lon)||lat<0||lat>40||lon<40||lon>110){$('obsNote').textContent='Enter a latitude 0–40 °N and longitude 40–110 °E (North Indian Ocean).';$('obs').innerHTML='';return}
+if(searchMk)map.removeLayer(searchMk);searchMk=L.circle([lat,lon],{radius:R*1000,color:'#1b5fd1',weight:2,fillOpacity:.15}).addTo(map);map.panTo([lat,lon]);
+const m=PTS.map(p=>({p,d:km(lat,lon,p.lat,p.lon)})).filter(x=>x.d<=R).sort((a,b)=>b.p.w-a.p.w);S.matches=m;
+if(!m.length){let n=PTS.reduce((a,p)=>{const d=km(lat,lon,p.lat,p.lon);return d<a.d?{d,p}:a},{d:1e9});
+$('obs').innerHTML='';$('obsNote').textContent=`No historical observation within ${R} km. Nearest is ${n.d.toFixed(0)} km away (${SYS[n.p.s][2]||SYS[n.p.s][0]}). Move the point or use the button above.`;return}
+$('obsNote').textContent=`${m.length} eligible observation(s) within ${R} km. Select one to predict.`;
+$('obs').innerHTML=m.slice(0,40).map((x,i)=>`<button data-i="${i}"><b>${SYS[x.p.s][2]||'Unnamed'} ${SYS[x.p.s][0]}</b> · ${hrsStr(x.p.h)}<br>${kmh(x.p.w)} km/h · ${x.p.pe?'~'+x.p.p+' hPa (est.)':x.p.p+' hPa'} · ${grade(x.p.w)[0]} · ${x.d.toFixed(1)} km away</button>`).join('');
+$('obs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('obs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');choose(S.matches[+b.dataset.i].p)});
+if(m.length===1){$('obs').querySelector('button').click()}}
+$('go').onclick=searchObs;
+$('demo').onclick=()=>{const c=PTS.filter(p=>p.w>=50&&p.lat>8&&p.lat<20&&p.lon>78&&p.lon<92);const p=c[Math.floor(Math.random()*c.length)];$('lat').value=p.lat;$('lon').value=p.lon;searchObs();const b=$('obs').querySelector('button');if(b)b.click()};
+const prevRow=(p,lo,hi)=>{const arr=BY[p.s],i=arr.indexOf(p);for(let j=i-1;j>=0;j--){const d=p.h-arr[j].h;if(d>=lo&&d<=hi)return arr[j];if(d>hi)break}return null};
+const prevOf=p=>{const r=prevRow(p,5,7);return r?[r.lat,r.lon]:null};
+const histOf=p=>{const a=prevRow(p,5,7),c=prevRow(p,11,13);return{prev:a?[a.lat,a.lon]:null,pw:a?a.w:null,pdp:a?a.dp:null,prev12:c?[c.lat,c.lon]:null}};
+function setInputs(lat,lon,h,pv){$('lat').value=lat;$('lon').value=lon;const d=new Date(h*3600e3).toISOString();$('edate').value=d.slice(0,10);$('etime').value=d.slice(11,16);$('plat').value=pv?pv[0]:'';$('plon').value=pv?pv[1]:''}
+function choose(p){const arr=BY[p.s],i=arr.indexOf(p),pv=prevOf(p);
+S.obs=p;S.trail=arr.slice(0,i+1).map(x=>[x.lat,x.lon]);S.base={lat:p.lat,lon:p.lon,w:p.w,dp:p.dp,p:p.p,pe:p.pe,de:p.de,h:p.h,prev:pv,...histOf(p),src:'best-track'};S.envPre=null;S.pen=null;setInputs(p.lat,p.lon,p.h,pv);run()}
+async function era5Run(){const note=$('obsNote'),lat=+$('lat').value,lon=+$('lon').value,d=$('edate').value,tm=$('etime').value,R=+$('srad').value||8;
+if(!$('lat').value||!$('lon').value||isNaN(lat)||isNaN(lon)||lat<0||lat>40||lon<40||lon>110){note.textContent='Enter a latitude 0–40 °N and longitude 40–110 °E (North Indian Ocean).';return}
+if(!d||!tm){note.textContent='Enter the date and time (UTC) of the observation.';return}
+const h=Math.round(Date.parse(d+'T'+tm.slice(0,2)+':00:00Z')/3600e3);if(isNaN(h)){note.textContent='Invalid date or time.';return}
+if(h*3600e3>Date.now()){note.textContent='That date and time is in the future. ERA5 is a reanalysis and only has past dates (it appears a few days after the event). For a current cyclone enter its position and use the live ECMWF forecast instead.';return}
+note.textContent='Fetching ERA5 for '+d+' '+tm.slice(0,2)+':00 UTC…';$('obs').innerHTML='';
+const E=await ecmwf(lat,lon,h);
+if(E.err){note.textContent='Could not get ERA5 for that date and place: '+E.err+'. Check the date (past dates only) and your internet connection, or use "Find nearby historical observations".';return}
+const m=PTS.map(p=>({p,d:km(lat,lon,p.lat,p.lon)})).filter(x=>Math.abs(x.p.h-h)<=3&&x.d<=R).sort((a,b)=>a.d-b.d)[0];
+const pla=$('plat').value,plo=$('plon').value,manual=pla!==''&&plo!==''&&!isNaN(+pla)&&!isNaN(+plo)?[+pla,+plo]:null;
+let base,trail;
+if(m){const p=m.p,arr=BY[p.s],i=arr.indexOf(p),pv=manual||prevOf(p);trail=arr.slice(0,i+1).map(x=>[x.lat,x.lon]);S.obs=p;
+ base={lat:p.lat,lon:p.lon,w:p.w,dp:p.dp,p:p.p,pe:p.pe,de:p.de,h:p.h,prev:pv,...histOf(p),src:'best-track'};if(manual){base.pw=null;base.pdp=null;base.prev12=null}
+ note.textContent=`Matched best-track record ${SYS[p.s][2]||'Unnamed'} ${SYS[p.s][0]} (${m.d.toFixed(1)} km away, ${hrsStr(p.h)}): recorded wind and pressure used; ERA5 shown as environment.`}
+else{const pv=manual;S.obs={s:null};trail=pv?[pv,[lat,lon]]:[[lat,lon]];
+ base={lat,lon,w:E.kt,dp:Math.max(0,AMB-E.p),p:E.p,pe:0,de:0,h,prev:pv,src:'ERA5'};
+ note.textContent=`No best-track record within ${R} km and ±3 h: wind and pressure taken from ERA5 grid values (they understate the cyclone core).`}
+S.trail=trail;S.base=base;S.envPre=E;run()}
+$('era5go').onclick=era5Run;
+
+/* ---------- run prediction ---------- */
+async function run(){const b=S.base;b.loyoYear=(b.src==='best-track'&&S.obs&&S.obs.s!=null)?+SYS[S.obs.s][0].slice(0,4):null;
+const P=HZ.map(H=>pred(b,H)),res={P,act:actualFor(b),envs:null};S.res=res;S.env=S.envPre||await ecmwf(b.lat,b.lon,b.h);S.envPre=null;render();
+if($('ecm').checked){const envs=await Promise.all(P.map(q=>ecmwf(q.lat,q.lon,q.h)));if(S.res===res){res.envs=envs;fcTable()}}}
+function chennaiRisk(){const b=S.base,pts=[[b.lat,b.lon],...S.res.P.map(p=>[p.lat,p.lon])];let m=1e9;for(let i=0;i<pts.length;i++){m=Math.min(m,km(pts[i][0],pts[i][1],CH[0],CH[1]));if(i)for(let f=1;f<10;f++){const la=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f/10,lo=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f/10;m=Math.min(m,km(la,lo,CH[0],CH[1]))}}return m}
+function render(){const b=S.base,{P,act}=S.res;layer.clearLayers();$('trkcard').classList.add('hidden');
+const cols=['#e03b2f','#f08a1c','#f5a623','#e8c518','#8bc34a','#35b34a','#1fa88a','#1f8fe8','#6a4fd6'];
+L.polyline(S.trail,{color:'#555',weight:3,opacity:.8}).bindTooltip('Observed track so far').addTo(layer);
+L.circleMarker(S.trail[0],{radius:7,color:'#0a0',fillColor:'#fff',fillOpacity:1}).bindTooltip('Track start').addTo(layer);
+const all=[{H:0,lat:b.lat,lon:b.lon,w:b.w,p:b.p,dp:b.dp},...P];
+L.polyline(all.map(p=>[p.lat,p.lon]),{color:'#1b5fd1',weight:3,dashArray:'6 6'}).bindTooltip('Predicted track (0–48 h)').addTo(layer);
+if(act){const ap=act.map((a,i)=>a?[a.lat,a.lon]:null).filter(Boolean);if(ap.length>1)L.polyline(ap,{color:'#111',weight:3,opacity:.85}).bindTooltip('Actual track (IMD best track)').addTo(layer);
+ all.forEach((p,i)=>{const a=act[i];if(!a||!i)return;L.polyline([[p.lat,p.lon],[a.lat,a.lon]],{color:'#d00',weight:1.6,dashArray:'2 4'}).addTo(layer);
+ L.circleMarker([a.lat,a.lon],{radius:6,color:'#111',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(`ACTUAL +${p.H}h: ${a.lat.toFixed(2)}°N, ${a.lon.toFixed(2)}°E · prediction error ${errKm(p,a).toFixed(0)} km`).addTo(layer)})}
+all.forEach((p,i)=>{if(i&&ACC[p.H])L.circle([p.lat,p.lon],{radius:ACC[p.H].mean_track_error_km*1000,color:cols[i],weight:1,fillColor:cols[i],fillOpacity:.06,interactive:false}).addTo(layer);
+L.circleMarker([p.lat,p.lon],{radius:i?7:9,color:'#fff',weight:2,fillColor:cols[i],fillOpacity:1}).bindTooltip(i?`+${p.H}h`:'0h',{permanent:true,direction:'top',offset:[0,-6],className:'trkl'}).bindPopup(`<b>${i?'+'+p.H+' h forecast':'0 h · current position'}</b><br>${hrsStr(b.h+p.H)}<br>${p.lat.toFixed(2)}°N, ${p.lon.toFixed(2)}°E<br>${Math.round(p.p)} hPa · ΔP ${p.dp.toFixed(0)} hPa · ${kmh(p.w)} km/h${i&&ACC[p.H]?`<br>Typical error at this lead: ${ACC[p.H].mean_track_error_km} km`:''}`).addTo(layer)});
+map.fitBounds(L.latLngBounds([...S.trail,...all.map(p=>[p.lat,p.lon]),...(act||[]).filter(Boolean).map(a=>[a.lat,a.lon])]).pad(.25));
+$('nlat').value=P[0].lat.toFixed(1);$('nlon').value=P[0].lon.toFixed(1);
+const tr=S.trail.length,bear=bearing(b.lat,b.lon,P[0].lat,P[0].lon),E=S.env&&!S.env.err?S.env:null,eerr=S.env&&S.env.err?S.env.err:null,era=b.src==='ERA5';
+$('cWs').textContent=kmh(b.w)+' km/h';$('cWsS').textContent=(era?'ERA5 10 m wind (grid-scale, understates the cyclone core)':'Best-track max sustained wind (recorded)')+(E&&!era?` · ${E.src} 10 m: ${kmh(E.kt)} km/h`:'');
+$('cP').textContent=Math.round(b.p)+' hPa';$('cPS').textContent=era?'ERA5 mean sea-level pressure (grid-scale)':(b.pe?'Estimated (no pressure recorded for this point)':'Recorded central pressure')+(E?` · ${E.src.split(' (')[0]} MSLP here: ${Math.round(E.p)} hPa`:'');
+$('cDp').textContent=b.dp.toFixed(0)+' hPa';$('cDpS').textContent=era?`${AMB} hPa ambient minus ERA5 MSLP`:b.de?'Estimated from wind (no value recorded)':'Recorded pressure drop (best track)';
+$('cDir').textContent=E?compass(E.dir)+' ('+Math.round(E.dir)+'°)':'—';$('cDirS').textContent=E?`${E.src} 10 m wind blowing FROM · ${E.when} · grid-scale`:(eerr?'Unavailable: '+eerr:'Needs ERA5/ECMWF data');
+const mvObs=b.prev?bearing(b.prev[0],b.prev[1],b.lat,b.lon):null,mv=mvObs!=null?mvObs:bear;
+$('cMv').textContent=compass(mv)+' ('+Math.round(mv)+'°)';$('cMvS').textContent=mvObs!=null?'Moving TOWARD · observed over the last 6 h':'Predicted heading only: previous position unknown';
+const peak=Math.max(b.w,...P.map(p=>p.w)),g=grade(peak),cd=chennaiRisk(),lim=+$('alertkm').value||150;
+const lvl=cd<lim&&g[1]>=3?'WARNING':cd<lim*2&&g[1]>=2?'WATCH':'INFO';
+$('sum').innerHTML=`<div class="row"><b>Input source:</b> ${S.obs&&S.obs.s!=null?(SYS[S.obs.s][2]||'Unnamed')+' '+SYS[S.obs.s][0]+' (IMD best track)':'Manual position + ERA5 reanalysis'}</div>${b.prev?'':'<div class="warnbox"><b>No previous position (6 h earlier).</b> Direction of motion is unknown, so this track is typical drift for the season, not a forecast for this storm. Enter the previous position or add 6-hourly readings.</div>'}${eerr?`<div class="warnbox">Environment data unavailable (${eerr}). The prediction uses the recorded values only.</div>`:''}<h4>Current Position</h4>Lat: ${b.lat.toFixed(1)}° N<br>Lon: ${b.lon.toFixed(1)}° E<h4>Predicted Track</h4>`+
+all.map((p,i)=>`<div class="row"><i class="dot" style="background:${cols[i]}"></i>${i?'+'+p.H+'h':'0h'} : ${p.lat.toFixed(1)}° N, ${p.lon.toFixed(1)}° E</div>`).join('')+
+`<div class="note">Typical track error on years the model never saw (mean): <b>${HZ.map(H=>ACC[H].mean_track_error_km).join(' / ')} km</b> at +6 … +48 h. ${b.loyoYear?`This hindcast uses a model that was never trained on ${b.loyoYear}.`:'This forecast uses the model trained on all years.'} Accuracy by interval is in Reports.</div>
+<div class="intens ${g[1]>=4?'':g[1]>=3?'mid':'ok'}">Estimated Intensity (peak ≤48h)<br>${g[0]} · ${kmh(peak)} km/h<div style="font-weight:400;font-size:11.5px;margin-top:4px">Statistical estimate; weakening after landfall is not modelled.</div></div>
+<div class="note">Closest approach to Chennai: ${cd.toFixed(0)} km → ${lvl} (not an official IMD warning)</div>`;
+$('hist6').textContent=`${tr} observed points on track.`;fcTable();$('fcPanel').classList.remove('hidden');
+raise(lvl,g[0],cd,peak)}
+let lastKey='';function raise(lvl,g,cd,peak){const msg=`${g} (${kmh(peak)} km/h) predicted; closest approach to Chennai ${cd.toFixed(0)} km (not an official IMD warning).`;if(lastKey===lvl+msg)return;lastKey=lvl+msg;
+const tb=$('atb');if(tb.rows[0]&&tb.rows[0].cells.length===1)tb.innerHTML='';const r=tb.insertRow(0);r.innerHTML=`<td>${IST(new Date())}</td><td><b>${lvl}</b></td><td>${msg}${$('em').value||$('ph').value?' Queued (demo) to '+[$('em').value,$('ph').value].filter(Boolean).join(', ')+'.':''}</td>`;
+$('lastAlert').textContent=lvl+': '+msg;
+if(lvl!=='INFO'){const t=document.createElement('div');t.className='toast';t.setAttribute('role','alert');t.textContent='⚠ '+lvl+': '+msg;document.body.appendChild(t);setTimeout(()=>t.remove(),6000);if($('notif').checked&&window.Notification&&Notification.permission==='granted')new Notification('Cyclone '+lvl,{body:msg})}}
+$('notif').onchange=e=>{if(e.target.checked&&window.Notification)Notification.requestPermission()};
+$('add').onclick=()=>{if(!S.base){$('hist6').textContent='Select a historical observation first.';return}
+const la=+$('nlat').value,lo=+$('nlon').value;if(isNaN(la)||isNaN(lo)||!$('nlat').value){$('hist6').textContent='Enter both coordinates.';return}
+const old=S.base,q=S.res.P[0];S.trail.push([la,lo]);S.base={lat:la,lon:lo,w:q.w,dp:q.dp,p:q.p,pe:1,de:1,h:old.h+6,prev:[old.lat,old.lon],pw:old.w,pdp:old.dp,prev12:old.prev,src:'reading'};S.envPre=null;run()};
+
+/* ---------- reports ---------- */
+const cardinal=d=>compass(d)+' '+Math.round(d)+'°';
+function fcRows(){const b=S.base,{P,act,envs}=S.res,all=[{H:0,lat:b.lat,lon:b.lon,w:b.w,p:b.p,dp:b.dp},...P];
+return all.map((p,i)=>{const prevPt=i?all[i-1]:null;let mv=null;if(i)mv=bearing(prevPt.lat,prevPt.lon,p.lat,p.lon);else if(b.prev)mv=bearing(b.prev[0],b.prev[1],b.lat,b.lon);
+const a=act?act[i]:null,e=envs?(i?envs[i-1]:S.env):(i?undefined:S.env),ev=e&&!e.err?e:null;
+return{H:p.H,valid:hrsStr(b.h+p.H),lat:p.lat,lon:p.lon,p:p.p,dp:p.dp,kmh:kmh(p.w),mv,env:ev?ev.dir:null,envState:envs||!i?(ev?'ok':'na'):'wait',act:a,err:a?(i?errKm(p,a):0):null,exp:i?ACC[p.H].mean_track_error_km:null}})}
+function fcTable(){if(!S.res)return;const R=fcRows(),cls=e=>e<=50?'ok':e<=100?'mid':'bad';
+$('fcTable').innerHTML=`<table class="ft"><thead><tr><th>Lead</th><th>Valid (UTC)</th><th>Lat °N</th><th>Lon °E</th><th>Central pressure hPa</th><th>Pressure drop hPa</th><th>Wind km/h</th><th>Movement toward</th><th>Env. wind from</th>${S.res.act?'<th>Actual lat, lon</th><th>Track error km</th>':''}<th>Typical error km</th></tr></thead><tbody>`+
+R.map(r=>`<tr${r.H?'':' class="now"'}><td>${r.H?'+'+r.H+' h':'0 h (now)'}</td><td>${r.valid.slice(5)}</td><td>${r.lat.toFixed(2)}</td><td>${r.lon.toFixed(2)}</td><td>${Math.round(r.p)}</td><td>${r.dp.toFixed(0)}</td><td>${r.kmh}</td><td>${r.mv==null?'—':cardinal(r.mv)}</td><td>${r.env!=null?cardinal(r.env):r.envState==='wait'?'…':'—'}</td>${S.res.act?`<td>${r.act?r.act.lat.toFixed(2)+', '+r.act.lon.toFixed(2):'n/a'}</td><td class="${r.err==null?'':cls(r.err)}">${r.err==null?'n/a':r.H?r.err.toFixed(0):'0 (input)'}</td>`:''}<td>${r.exp??'—'}</td></tr>`).join('')+`</tbody></table>`;
+const errs=R.filter(r=>r.H&&r.err!=null).map(r=>r.err);
+$('fcNote').innerHTML=`Movement toward = direction of travel between consecutive points (degrees from north). Env. wind from = ERA5/ECMWF 10 m wind at each forecast position and valid time (grid-scale, ${S.env&&!S.env.err?esc2h(S.env.src):'unavailable offline'}). 0 h is the input position, so its error is 0 by definition. "Typical error" is the mean error on years the model never saw.`+
+(errs.length?`<br><b>Hindcast result for this storm:</b> mean error ${(errs.reduce((x,y)=>x+y,0)/errs.length).toFixed(0)} km over ${errs.length} intervals with an actual position (${errs.filter(e=>e<=50).length} within 50 km).`:(S.res.act?'':'<br>No actual track to compare: this is a forecast from a manual or non-historical position.'))}
+const esc2h=s=>String(s).replace(/</g,'&lt;');
+function csv(){if(!S.res)return null;const R=fcRows(),h=['lead_h','valid_utc','lat','lon','central_pressure_hpa (predicted = estimate)','pressure_drop_hpa','wind_kmh','movement_toward_deg','env_wind_from_deg','actual_lat','actual_lon','track_error_km','typical_error_km'];
+return [h,...R.map(r=>[r.H,r.valid,r.lat.toFixed(3),r.lon.toFixed(3),Math.round(r.p),r.dp.toFixed(1),r.kmh,r.mv==null?'':Math.round(r.mv),r.env==null?'':Math.round(r.env),r.act?r.act.lat.toFixed(3):'',r.act?r.act.lon.toFixed(3):'',r.err==null?'':r.err.toFixed(1),r.exp??''])].map(x=>x.join(',')).join('\n')}
+function renderAcc(){const H=HZ,met=H.filter(h=>ACC[h].mean_track_error_km<=50);
+const f=(v,d=1)=>v==null?'—':(+v).toFixed(d);
+$('accBox').innerHTML=`<div class="tgt"><b>Target 25–50 km track error:</b> met on average at ${met.length?met.map(h=>'+'+h+' h').join(', '):'<b>no interval</b>'}. Best: ${ACC[6].mean_track_error_km} km at +6 h; ${ACC[48].mean_track_error_km} km at +48 h. Only ${ACC[6].pct_within_50km}% of 6 h forecasts, ${ACC[24].pct_within_50km}% of 24 h and ${ACC[48].pct_within_50km}% of 48 h forecasts land within 50 km. Reaching the target needs weather-model steering-flow inputs, not just position, wind and pressure.</div>
+<div style="overflow:auto"><table class="ft"><thead><tr><th>Lead</th><th>Forecasts</th><th>Mean error km</th><th>Median km</th><th>≤25 km %</th><th>≤50 km %</th><th>Straight-line km</th><th>Stays in place km</th><th>2024–26 test km</th><th>Wind MAE km/h</th><th>Pressure MAE hPa</th><th>ΔP MAE hPa</th><th>Direction MAE °</th></tr></thead><tbody>
+<tr class="now"><td>0 h</td><td colspan="2">0 km by definition (the input position)</td><td colspan="10" style="text-align:left">Not a forecast. Pressure, drop and wind at 0 h are the recorded inputs.</td></tr>`+
+H.map(h=>{const a=ACC[h];return`<tr><td>+${h} h</td><td>${a.samples_with_previous_position}</td><td class="${a.mean_track_error_km<=50?'ok':a.mean_track_error_km<=100?'mid':'bad'}">${f(a.mean_track_error_km)}</td><td>${f(a.median_km)}</td><td>${f(a.pct_within_25km)}</td><td>${f(a.pct_within_50km)}</td><td>${f(a.straight_line_km)}</td><td>${f(a.stays_in_place_km)}</td><td>${f(a.holdout_2024_26_model_km)}</td><td>${f(a.wind_MAE_kmh)}</td><td>${f(a.central_pressure_MAE_hpa)}</td><td>${f(a.pressure_drop_MAE_hpa)}</td><td>${f(a.movement_direction_MAE_deg)}</td></tr>`}).join('')+`</tbody></table></div>
+<div class="note">Every forecast was made by a model that never saw that storm's year (leave-one-year-out over 1982–2026), using samples that have a previous position. Direction = storm movement direction. Env. wind direction comes from ERA5/ECMWF and is not scored here.</div>`}
+$('fcCsv').onclick=()=>{const c=csv();c?dlFile('forecast_0_48h.csv',c,'text/csv'):alert('Run a prediction first.')};
+$('dlAcc').onclick=()=>dlFile('accuracy_by_interval.csv',[Object.keys(ACC[6]).join(','),...HZ.map(h=>Object.values(ACC[h]).map(v=>v??'').join(','))].join('\n'),'text/csv');
+function dlFile(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+const dlCsv=()=>{const c=csv();c?dlFile('cyclone_prediction.csv',c,'text/csv'):alert('Run a prediction first.')};$('dl').onclick=dlCsv;$('dl2').onclick=dlCsv;
+const modelCard=()=>({data:`${PTS.length} observations in ${SYS.length} systems used for prediction/search; the Historical tab shows all ${TRK.obs.length} rows in ${TRK.sys.length} systems (IMD best tracks 1982–2026)`,model:'Dense neural network, one direct 14-64-32-5 model per lead time (+6 … +48 h, every 6 h); features: lat, lon, wind, pressure drop, season, previous 6 h and 12 h motion, 6 h wind and pressure-drop tendencies',targets:['lat','lon','wind','central pressure','pressure drop'],evaluation:'Leave-one-year-out: every forecast is made by a model that never saw that year',accuracy_by_lead_h:Object.fromEntries(HZ.map(h=>[h,ACC[h]])),target_25_50km:'Not reached beyond +6 h with these inputs',wind_direction:'Movement direction is predicted; ERA5/ECMWF wind direction is displayed, not predicted',not_modelled:'landfall weakening; steering flow (no NWP inputs)'});
+renderAcc();
+$('dl3').onclick=()=>dlFile('model_card.json',JSON.stringify(modelCard(),null,1),'application/json');
+
+/* ---------- historical: complete track data (every observation that has a latitude/longitude) ---------- */
+const HS=TRK.sys,HB=HS.map(()=>[]);TRK.obs.forEach(o=>HB[o[0]].push({lat:o[1],lon:o[2],h:o[3],w:o[4],p:o[5],dp:o[6],g:o[7],x:o[8],f:o[9]}));
+const yrs=[...new Set(HS.map(s=>s[0].split('-')[0]))];$('yr').innerHTML=['All',...yrs].map(y=>`<option>${y}</option>`).join('');
+const nearC=HB.map(a=>a.some(p=>km(p.lat,p.lon,CH[0],CH[1])<300));
+const pkW=a=>{const w=a.map(p=>p.w).filter(v=>v!=null);return w.length?Math.max(...w):null};
+const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const sus=p=>p.lat<0||p.lat>30||p.lon<40||p.lon>110;           // outside the usual North Indian Ocean region (kept, but flagged)
+const fx=v=>v==null?'—':v, sName=i=>(HS[i][2]||'Unnamed')+' '+HS[i][0];
+const GC=['#9aa5b5','#5dade2','#48c9b0','#58d68d','#f4d03f','#eb984e','#e74c3c','#a569bd'];
+const pColor=p=>p.w==null?'#ffffff':GC[grade(p.w)[1]];
+const gTxt=p=>p.g||(p.w!=null?grade(p.w)[0]:'—');
+$('hstat').textContent=`${TRK.obs.length} observations · ${HS.length} systems · ${yrs[0]}–${yrs[yrs.length-1]} · ${nearC.filter(Boolean).length} passed within 300 km of Chennai. Every best-track row with coordinates is included (${TRK.obs.filter(o=>o[4]==null).length} have no wind value recorded in the source; ${TRK.obs.filter(o=>o[9]&&/uncertain|unreadable|missing/.test(o[9])).length} timestamps could not be verified and are marked ⚑).`;
+const coordTable=i=>`<table class="ct"><thead><tr><th>#</th><th>Date &amp; time (UTC)</th><th>Latitude °N</th><th>Longitude °E</th><th>Wind kt</th><th>Wind km/h</th><th>Pressure hPa</th><th>ΔP hPa</th><th>Grade</th><th>Excel row</th></tr></thead><tbody>`+HB[i].map((p,k)=>`<tr data-k="${k}"${sus(p)||p.f?` class="${sus(p)?'sus':''}" title="${esc2((sus(p)?'Outside the usual region: possible data-entry error in the source file. ':'')+(p.f?'Time note: '+p.f:''))}"`:''}><td>${k+1}</td><td>${hrsStr(p.h).slice(0,16)}</td><td>${p.lat.toFixed(2)}</td><td>${p.lon.toFixed(2)}</td><td>${fx(p.w)}</td><td>${p.w==null?'—':kmh(p.w)}</td><td>${fx(p.p)}</td><td>${fx(p.dp)}</td><td>${gTxt(p)}</td><td>${p.x}${p.f&&/uncertain|unreadable|missing/.test(p.f)?' ⚑':p.f?' ✎':''}</td></tr>`).join('')+`</tbody></table>`;
+const trackCsv=i=>'system,basin,datetime_utc,lat,lon,wind_kt,wind_kmh,pressure_hpa,pressure_drop_hpa,grade,excel_row,time_note\n'+HB[i].map(p=>[HS[i][0],HS[i][1],hrsStr(p.h).slice(0,16),p.lat,p.lon,p.w??'',p.w==null?'':kmh(p.w),p.p??'',p.dp??'',p.g??'',p.x,p.f?'"'+p.f+'"':''].join(',')).join('\n');
+let trkMk=[];
+const GN=['Low','Depression','Deep depression','Cyclonic storm','Severe CS','Very severe CS','Extremely severe CS','Super CS'];
+function showTrack(i,focus){const a=HB[i];show('dash');layer.clearLayers();trkMk=[];$('fcPanel').classList.add('hidden');const n=a.length,F=a[0],E=a[n-1];
+ const ll=p=>`${p.lat.toFixed(2)}°N, ${p.lon.toFixed(2)}°E`;
+ const l=L.polyline(a.map(p=>[p.lat,p.lon]),{color:'#c0392b',weight:3}).addTo(layer);
+ a.forEach((p,k)=>{const m=L.circleMarker([p.lat,p.lon],{radius:6,color:sus(p)?'#e67e00':'#14233f',weight:2,fillColor:pColor(p),fillOpacity:1}).bindPopup(`<b>${sName(i)}</b> · point ${k+1} of ${n} · Excel row ${p.x}${k==0?' (START)':k==n-1?' (END)':''}<br>${hrsStr(p.h)}<br><b>${ll(p)}</b><br>Wind ${p.w==null?'—':p.w+' kt ('+kmh(p.w)+' km/h)'} · ${fx(p.p)} hPa · ΔP ${fx(p.dp)}${sus(p)?'<br><b>Outside usual region: possible source typo</b>':''}`).addTo(layer);m._k=k;trkMk.push(m)});
+ L.circleMarker([F.lat,F.lon],{radius:11,color:'#0a8a0a',weight:4,fill:false}).addTo(layer);L.circleMarker([E.lat,E.lon],{radius:11,color:'#000',weight:4,fill:false}).addTo(layer);
+ trkMk[0].bindTooltip(`START · ${ll(F)}<br>${hrsStr(F.h).slice(0,16)}`,{permanent:true,direction:'left',offset:[-12,0],className:'trkl'});
+ trkMk[n-1].bindTooltip(`END · ${ll(E)}<br>${hrsStr(E.h).slice(0,16)}`,{permanent:true,direction:'right',offset:[12,0],className:'trkl'});
+ const lab=on=>trkMk.forEach((m,k)=>{if(k==0||k==n-1)return;m.unbindTooltip();if(on)m.bindTooltip(`${k+1}: ${a[k].lat.toFixed(1)}, ${a[k].lon.toFixed(1)}`,{permanent:true,direction:k%2?'right':'left',offset:[k%2?8:-8,0],className:'trkl'})});
+ const ok=a.filter(p=>!sus(p));map.fitBounds(L.latLngBounds((ok.length?ok:a).map(p=>[p.lat,p.lon])).pad(.25));
+ const P=$('trkcard');P.classList.remove('hidden');
+ P.innerHTML=`<div class="trkh"><b>${sName(i)} · ${n} observations · ${hrsStr(F.h).slice(0,10)} → ${hrsStr(E.h).slice(0,10)}</b><label><input type="checkbox" id="tpl"${n<=30?' checked':''}> Label every point with lat, lon</label><button class="btn ghost sm" id="tpc" style="color:#fff;border-color:#fff8">⬇ CSV</button><button class="btn ghost sm" id="tpx" style="color:#fff;border-color:#fff8">✕</button></div>
+ <div class="lg"><span><i style="background:#fff"></i>no wind value</span>${GC.map((c,j)=>`<span><i style="background:${c}"></i>${GN[j]}</span>`).join('')}<span>Start ◯ green · End ◯ black</span></div><div class="tb">${coordTable(i)}</div>`;
+ $('tpc').onclick=()=>dlFile(HS[i][0]+'_track.csv',trackCsv(i),'text/csv');$('tpx').onclick=()=>P.classList.add('hidden');$('tpl').onchange=e=>lab(e.target.checked);lab(n<=30);
+ P.querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>{const m=trkMk[+r.dataset.k];map.panTo(m.getLatLng());m.openPopup();$('map').scrollIntoView({block:'center',behavior:'smooth'})});
+ if(focus!=null&&trkMk[focus])trkMk[focus].openPopup()}
+function showCoords(i){const D=$('hdet');D.classList.remove('hidden');D.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="flex:1">${sName(i)} · all ${HB[i].length} observations</b><button class="btn ghost sm" id="hdm">Show on map</button><button class="btn ghost sm" id="hdc">⬇ CSV</button><button class="btn ghost sm" id="hdx">Close</button></div><div class="tb">${coordTable(i)}</div>`;
+ $('hdm').onclick=()=>showTrack(i);$('hdc').onclick=()=>dlFile(HS[i][0]+'_track.csv',trackCsv(i),'text/csv');$('hdx').onclick=()=>D.classList.add('hidden');
+ D.querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>showTrack(i,+r.dataset.k));D.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function drawHist(){const y=$('yr').value,only=$('onlyC').checked;
+const cnt=yrs.map(Y=>HS.filter((s,i)=>s[0].startsWith(Y+'-')&&(!only||nearC[i])).length),c=$('chart').getContext('2d');c.clearRect(0,0,900,200);const mx=Math.max(...cnt,1),bw=900/yrs.length;
+c.fillStyle='#1b5fd1';cnt.forEach((n,i)=>{c.fillRect(i*bw+2,180-n/mx*160,bw-4,n/mx*160)});c.fillStyle='#456';c.font='10px sans-serif';yrs.forEach((Y,i)=>{if(i%3==0)c.fillText(Y,i*bw,196)});c.fillText('Systems per year (max '+mx+')',4,12);
+$('htb').innerHTML=HS.map((s,i)=>({s,i})).filter(({s,i})=>(y==='All'||s[0].startsWith(y+'-'))&&(!only||nearC[i])).map(({s,i})=>{const a=HB[i],pk=pkW(a);return`<tr><td>${s[2]||'Unnamed'} ${s[0]}</td><td>${s[1]}</td><td>${hrsStr(a[0].h).slice(0,10)}</td><td>${a.length}</td><td>${pk==null?'—':kmh(pk)+' km/h'}</td><td>${pk==null?'—':grade(pk)[0]}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-c="${i}">Coordinates</button> <button class="btn ghost sm" data-i="${i}">Show on map</button></td></tr>`}).join('');
+$('htb').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>showTrack(+b.dataset.i));$('htb').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>showCoords(+b.dataset.c))}
+$('yr').onchange=drawHist;$('onlyC').onchange=drawHist;
+$('srad').oninput=()=>$('rad').textContent=$('srad').value;
+</script></body></html>

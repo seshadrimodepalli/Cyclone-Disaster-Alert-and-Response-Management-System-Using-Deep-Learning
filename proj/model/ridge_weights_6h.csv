@@ -1,0 +1,6 @@
+target,model,architecture,training_samples
+target_dlat,dense-neural-network,14-64-32-5,5474
+target_dlon,dense-neural-network,14-64-32-5,5474
+target_dwind_kt,dense-neural-network,14-64-32-5,5474
+target_dcentral_pressure_hpa,dense-neural-network,14-64-32-5,5474
+target_ddP_hpa,dense-neural-network,14-64-32-5,5474

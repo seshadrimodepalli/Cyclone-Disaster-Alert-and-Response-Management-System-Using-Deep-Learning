@@ -1,0 +1,11 @@
+numpy
+pandas
+openpyxl
+matplotlib
+scikit-learn
+xgboost==3.4.1
+tensorflow-cpu==2.22.0
+folium
+cdsapi
+xarray
+netcdf4
